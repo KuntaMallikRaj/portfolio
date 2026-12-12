@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Archivo, IBM_Plex_Sans, IBM_Plex_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import { profile } from "@/lib/data";
+import { siteUrl } from "@/lib/site";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Sky from "@/components/Sky";
@@ -36,6 +37,7 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: `${profile.name}, ${profile.title}`,
   description: profile.tagline,
   authors: [{ name: profile.name }],
@@ -51,6 +53,13 @@ export const metadata: Metadata = {
     title: `${profile.name}, ${profile.title}`,
     description: profile.tagline,
     type: "website",
+    url: "/",
+    siteName: profile.name,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${profile.name}, ${profile.title}`,
+    description: profile.tagline,
   },
 };
 
