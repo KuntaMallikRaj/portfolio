@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
-import { ProductsSection } from "@/components/Sections";
+import { Page, ProductsSection } from "@/components/Sections";
 
-export const metadata: Metadata = { title: "Founded Products — Kunta Mallik Raj" };
+export const metadata: Metadata = { title: "Products, Kunta Mallik Raj" };
 
-export default function Page() {
-  return <ProductsSection />;
+export default function Route() {
+  return (
+    <Page>
+      <ProductsSection level="h1" />
+    </Page>
+  );
 }

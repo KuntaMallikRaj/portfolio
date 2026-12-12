@@ -7,11 +7,13 @@ export const profile = {
   title: "Backend Software Engineer",
   tagline:
     "I design and ship scalable, event-driven systems — and the products built on top of them.",
-  bio: "I'm a backend software engineer focused on scalable, event-driven systems. I've shipped production infrastructure handling real-time pipelines at scale, founded products with real users, and I write about the engineering behind it all. I care about systems that hold up under load and code that's clean enough to defend in a code review.",
+  bio: "I'm a backend software engineer at eSentire, owning the real-time CDC and WebSocket infrastructure behind a multi-tenant SOC platform used by 2,000+ tenants. Outside work I've founded two live products: eMpTy campus, a school-management SaaS used by 5 schools, and HeyDSA, an interview-prep platform with 1K+ users. I care about systems that hold up under load and code that's clean enough to defend in a code review.",
   location: "Hyderabad, India",
   openToWork: true,
   email: "kuntamallikraj@gmail.com",
-  resumeUrl: "/resume.png",
+  resumeUrl: "/Kunta-Mallik-Raj-Resume.pdf",
+  avatar: "/avatar.webp", // small round photo in the hero badge
+  photo: "/me.webp", // cut-out photo on the About page
   socials: {
     github: "https://github.com/KuntaMallikRaj",
     linkedin: "https://www.linkedin.com/in/kuntamallikraj/",
@@ -20,49 +22,33 @@ export const profile = {
   },
 };
 
-// Headline stats shown under the hero ----------------------------------------
-export const stats: { value: string; label: string }[] = [
-  { value: "5K+", label: "product page views" },
-  { value: "1719", label: "LeetCode rating · top 12%" },
-  { value: "1000+", label: "DSA problems solved" },
-  { value: "2", label: "research publications" },
-];
-
 export const experience = {
   role: "Software Engineer I",
   company: "eSentire",
   type: "Remote",
   period: "May 2025 – Present",
   summary:
-    "Backend engineer on a distributed, multi-tenant SOC platform — owning production reliability across real-time WebSocket pipelines, SNS messaging, and core microservices.",
+    "Backend engineer on a distributed, multi-tenant SOC platform: I own the real-time CDC and WebSocket infrastructure, the alerting that routes critical findings, and production reliability across core microservices.",
   highlights: [
     {
-      text: "Owned investigation and resolution of P0/P1 production incidents across distributed backend services — debugging failures spanning SNS pipelines, microservices, ServiceNow, and Slack integrations.",
-      diagram: "incidents" as const,
+      text: "Architected a real-time alerting system across 3 microservices that routes Critical/High findings to the right SOC analyst the moment they need action, making critical-finding response 3× faster (15 → 5 min) and raising SOC productivity by ~50%.",
+      metric: "15 → 5 min",
     },
     {
-      text: "Re-architected a multi-tenant WebSocket platform for real-time SOC collaboration — adding schema validation, backpressure handling, and Redis-backed session isolation for reliability under high concurrency.",
-      diagram: "socket" as const,
+      text: "Designed and shipped a CDC pipeline (Postgres triggers + Snowflake → SNS → WebSocket) streaming 4.5M+ change events/month, with read-after-write race fixes so customers and SOC analysts see each other's edits in ~200ms without refreshing.",
+      metric: "4.5M / mo",
     },
     {
-      text: "Identified inefficient database queries and contention in DarkWeb asset-processing workflows, cutting 18+ second latency and improving production API response times.",
-      diagram: "latency" as const,
+      text: "Own and harden a multi-tenant WebSocket service for 2,000+ tenants (3M+ events/month), with zero conflicting writes over 6,000+ monthly edit sessions, using Redis distributed locks, real-time presence, rate limiting, and tenant-isolated sessions.",
+      metric: "2,000+ tenants",
     },
     {
-      text: "Designed distributed state synchronization keeping “Awaiting Customer Actions” and findings status consistent across Executive Reports and live SOC dashboards.",
-      diagram: "cdc" as const,
+      text: "Reduced finding create/update API latency by 78% (45s → 10s) through async notification fan-out and feature-flagged removal of redundant ServiceNow calls; also cut DarkWeb asset updates from 18s+ to under 1s by fixing a production database bottleneck.",
+      metric: "45s → 10s",
     },
     {
-      text: "Implemented concurrent-editor detection with optimistic locking to prevent conflicting updates in collaborative investigation pipelines.",
-      diagram: "collab" as const,
-    },
-    {
-      text: "Strengthened platform security with input validation, rate limiting, and tenant-aware Redis session management in the socket services.",
-      diagram: "security" as const,
-    },
-    {
-      text: "Built event-driven backend workflows propagating severity, confidence, and category updates across SOC investigation pipelines.",
-      diagram: "fanout" as const,
+      text: "Launched the team's first Grafana → Slack alerting, so issues are caught before customers notice, cutting detection from customer reports to ~1 minute across 150+ P0/P1 incidents and 30+ triage tickets in 6+ services.",
+      metric: "~1 min",
     },
   ],
 };
@@ -77,35 +63,51 @@ export type Product = {
   stack: string[];
   links: { label: string; href: string }[];
   status?: "live" | "wip";
-  diagram: "heydsa" | "creatorhq";
+  image?: string; // screenshot in /public/shots
 };
 
 export const products: Product[] = [
   {
-    name: "HeyDSA",
-    diagram: "heydsa",
-    tagline: "Company-wise DSA prep that actually gets you interview-ready.",
+    name: "eMpTy campus",
+    image: "/shots/emptycampus.jpg",
+    tagline: "B2B school-management SaaS, live in 5 schools.",
     role: "Founder",
     description:
-      "Turns the chaos of DSA prep into a clear, day-by-day path. Pick your target company, follow a structured roadmap, and unlock each day as you make progress — covering 50+ companies across 5 languages. Built to keep learners consistent and focused instead of drowning in random problem lists.",
+      "A multi-tenant school-management platform I built and launched end to end. Role-based dashboards for admins, teachers, accountants, and parents cover attendance, marks, fees, and payroll, and generate report cards and receipts. An analytics engine computes a weighted student health score from marks, attendance, and fees to flag students who look fine on any single metric, plus performance trends and fee-collection analytics.",
     metrics: [
-      { value: "500+", label: "active users" },
-      { value: "5K+", label: "page views" },
-      { value: "10K+", label: "interactions" },
+      { value: "5", label: "schools" },
+      { value: "3,000+", label: "parents" },
+      { value: "350+", label: "faculty" },
     ],
-    stack: ["React", "TypeScript", "FastAPI", "SQLite", "Google OAuth", "Nginx", "Oracle Cloud"],
-    links: [{ label: "Live · heydsa.com", href: "https://heydsa.com" }],
+    stack: ["React", "FastAPI", "PostgreSQL", "Oracle Cloud"],
+    links: [{ label: "emptycampus.com", href: "https://emptycampus.com" }],
+    status: "live",
+  },
+  {
+    name: "HeyDSA",
+    image: "/shots/heydsa.jpg",
+    tagline: "Freemium interview-prep platform, built and run solo.",
+    role: "Founder",
+    description:
+      "569+ DSA problems, roadmaps for 50+ companies, 11 learning tracks, and 3,400+ practice questions, with paid subscriptions, mock-interview bookings, and a campus ambassador program. A real-time competitive arena runs on a separate Socket.IO service with a Redis backplane: Elo-ranked 1v1 coding duels with hidden-test judging, a 50-player Battle Royale, and a placement-drive simulator that recreates real interview rounds for 49 companies with server-authoritative timers.",
+    metrics: [
+      { value: "1K+", label: "users" },
+      { value: "15K+", label: "page views" },
+      { value: "569+", label: "DSA problems" },
+    ],
+    stack: ["React", "TypeScript", "FastAPI", "Socket.IO", "Redis", "Nginx", "Oracle Cloud"],
+    links: [{ label: "heydsa.com", href: "https://heydsa.com" }],
     status: "live",
   },
   {
     name: "CreatorHQ",
-    diagram: "creatorhq",
+    image: "/shots/creatorhq.jpg",
     tagline: "The all-in-one operating system for Instagram creators.",
     role: "Founder",
     description:
       "Everything a creator needs to run their business in one place — track brand deals, see analytics, generate professional rate cards, and share a polished media kit with brands. Replaces the messy spreadsheet-and-DMs workflow creators juggle today with a single, organized home base.",
     stack: ["Next.js 14", "FastAPI", "Supabase", "Instagram API", "Netlify", "Render"],
-    links: [{ label: "Live · createhq.netlify.app", href: "https://createhq.netlify.app/" }],
+    links: [{ label: "createhq.netlify.app", href: "https://createhq.netlify.app/" }],
     status: "live",
   },
 ];
@@ -117,7 +119,6 @@ export type Tool = {
   description: string;
   links: { label: string; href: string }[];
   status: "live" | "soon";
-  diagram: "cacheadapter" | "socket" | "idempotent";
 };
 
 export const tools: Tool[] = [
@@ -128,7 +129,6 @@ export const tools: Tool[] = [
       "Pluggable cache adapter — swap Redis, in-memory, or Memcached behind one clean interface.",
     links: [{ label: "PyPI", href: "https://pypi.org/project/kasper-cache/" }],
     status: "live",
-    diagram: "cacheadapter",
   },
   {
     name: "kasper-socket",
@@ -137,7 +137,6 @@ export const tools: Tool[] = [
       "Lightweight WebSocket service helper — manage connections and rooms, broadcast to subscribers, and track presence behind a clean async API.",
     links: [{ label: "PyPI", href: "https://pypi.org/project/kasper-socket/" }],
     status: "live",
-    diagram: "socket",
   },
   {
     name: "kasper-idempotent",
@@ -146,9 +145,31 @@ export const tools: Tool[] = [
       "Idempotency-key decorator with a Redis backend for exactly-once event handlers.",
     links: [{ label: "PyPI", href: "https://pypi.org/project/kasper-idempotent/" }],
     status: "live",
-    diagram: "idempotent",
   },
 ];
+
+// VS CODE EXTENSION ----------------------------------------------------------
+export const vscodeExtension = {
+  name: "DevDeck",
+  fullName: "DevDeck: Project Start Page & Progress",
+  tagline: "A VS Code extension, published on the Visual Studio Marketplace.",
+  description:
+    "Replaces VS Code's blank window with a start page of your project categories (Learning, Personal, Work, Startup) and keeps a private record of your progress: time, files changed, streaks, and an activity heatmap. No account, no cloud, no git needed; nothing leaves your computer.",
+  highlights: [
+    "Projects ranked by frecency (how often and how recently you open them), with old use decaying on a configurable half-life.",
+    "Local activity tracking with a 16-week heatmap, per-category streaks, and roadmap progress parsed from Markdown checklists.",
+    "Keyboard-first webview UI, multi-root workspaces in one click, and import/export of categories as JSON.",
+  ],
+  stack: ["JavaScript", "VS Code Extension API", "Webviews", "Node.js"],
+  install: "ext install kuntamallikraj.devdeck-start-page",
+  video: "/shots/devdeck-demo.mp4",
+  poster: "/shots/devdeck-poster.jpg",
+  icon: "/shots/devdeck-icon.png",
+  links: [
+    { label: "VS Code Marketplace", href: "https://marketplace.visualstudio.com/items?itemName=kuntamallikraj.devdeck-start-page" },
+    { label: "GitHub", href: "https://github.com/KuntaMallikRaj/devdeck" },
+  ],
+};
 
 // PROJECTS -------------------------------------------------------------------
 export type Project = {
@@ -158,13 +179,11 @@ export type Project = {
   stack: string[];
   links: { label: string; href: string }[];
   status: "live" | "wip";
-  diagram: "meeting" | "splitwise" | "algoviz" | "urlshort" | "fanout";
 };
 
 export const projects: Project[] = [
   {
     name: "Real-Time Meeting Intelligence Pipeline",
-    diagram: "meeting",
     description:
       "An LLM-powered pipeline that turns live meeting transcripts into structured summaries and action items, pushed to attendees in real time.",
     highlights: [
@@ -181,7 +200,6 @@ export const projects: Project[] = [
   },
   {
     name: "SplitWise — Expense Sharing with Debt Simplification",
-    diagram: "splitwise",
     description:
       "A group expense-sharing platform with real-time balance computation and a graph-based debt-simplification engine.",
     highlights: [
@@ -197,7 +215,6 @@ export const projects: Project[] = [
   },
   {
     name: "Algoviz — Algorithm Visualizer",
-    diagram: "algoviz",
     description:
       "An interactive web app that teaches algorithms through animated, step-by-step visual demonstrations.",
     highlights: [
@@ -205,14 +222,12 @@ export const projects: Project[] = [
       "Visualizes search algorithms — linear and binary search.",
       "Built for learners, with guided animations for each algorithm.",
     ],
-    // TODO: confirm exact stack + add GitHub repo link
-    stack: ["JavaScript", "HTML", "CSS"],
-    links: [{ label: "Live · algovizualization", href: "https://algovizualization.netlify.app/" }],
+        stack: ["JavaScript", "HTML", "CSS"],
+    links: [{ label: "Live demo", href: "https://algovizualization.netlify.app/" }],
     status: "live",
   },
   {
     name: "URL Shortener",
-    diagram: "urlshort",
     description:
       "A web service that turns long links into short, shareable codes and redirects visitors to the original URL.",
     highlights: [
@@ -228,7 +243,6 @@ export const projects: Project[] = [
   },
   {
     name: "fan-out-notifier — Event Fan-Out System",
-    diagram: "fanout",
     description:
       "Pub/sub fan-out delivering one event to many subscribers over WebSocket, email, and webhooks, with retries and a DLQ.",
     highlights: [
@@ -251,7 +265,6 @@ export type Story = {
   metric?: string;
   tags: string[];
   href: string;
-  diagram: "batch" | "cdc" | "collab" | "alert";
 };
 
 export const stories: Story[] = [
@@ -263,7 +276,6 @@ export const stories: Story[] = [
     metric: "30s → 3s",
     tags: ["PostgreSQL", "Data Modeling", "Batch Processing", "Latency"],
     href: "https://productionstoriesbymallik.hashnode.dev/reducing-domain-ingestion-latency-from-30-seconds-to-3-seconds-through-data-model-redesign",
-    diagram: "batch",
   },
   {
     title: "Eliminating full-page refreshes with CDC, SQS & WebSockets",
@@ -272,7 +284,6 @@ export const stories: Story[] = [
       "A single field update was refetching thousands of records — fetched, serialized, transmitted, and re-rendered. We replaced full-page refreshes with a CDC → SQS → WebSocket pipeline that pushes only the changes that matter.",
     tags: ["CDC", "SQS", "WebSockets", "Event-Driven"],
     href: "https://productionstoriesbymallik.hashnode.dev/from-full-page-refreshes-to-real-time-updates-how-cdc-sqs-and-websockets-eliminated-our-biggest-performance-bottleneck",
-    diagram: "cdc",
   },
   {
     title: "Building a distributed real-time collaboration platform",
@@ -281,7 +292,6 @@ export const stories: Story[] = [
       "Users expect to see updates instantly — who's online, who's editing, what changed. We moved from API polling and periodic refreshes to true real-time collaboration with live presence and conflict-free concurrent editing.",
     tags: ["WebSockets", "Redis", "Presence", "Concurrency Control"],
     href: "https://productionstoriesbymallik.hashnode.dev/building-a-distributed-real-time-collaboration-platform-with-websockets-and-redis",
-    diagram: "collab",
   },
   {
     title: "From reactive troubleshooting to proactive incident detection",
@@ -290,7 +300,6 @@ export const stories: Story[] = [
       "In distributed systems, failure is inevitable — the real challenge is detecting it before customers feel it. We closed a critical operational gap with Grafana + Slack alerting that surfaces issues before they escalate.",
     tags: ["Grafana", "Observability", "Alerting", "Slack"],
     href: "https://productionstoriesbymallik.hashnode.dev/from-reactive-troubleshooting-to-proactive-incident-detection-implementing-grafana-slack-alerts-at-scale",
-    diagram: "alert",
   },
 ];
 
@@ -302,7 +311,6 @@ export type Publication = {
   status: "Published" | "Accepted" | "In progress";
   abstract: string;
   href?: string;
-  diagram: "randomforest" | "regression" | "cdc";
 };
 
 export const publications: Publication[] = [
@@ -311,7 +319,6 @@ export const publications: Publication[] = [
     venue: "Atlantis Press",
     date: "Nov 4, 2025",
     status: "Published",
-    diagram: "randomforest",
     abstract:
       "An automated system for predicting Indian Premier League (IPL) match scores using machine learning — specifically the Random Forest algorithm. It leverages statistical and historical data analysis to deliver precise, reliable score predictions without complex computation or intricate model training, using ensemble learning for accuracy.",
     href: "https://www.atlantis-press.com/proceedings/iccsce-25/126017490",
@@ -319,12 +326,11 @@ export const publications: Publication[] = [
   {
     title: "House Price Prediction Using Multiple Machine Learning Algorithms",
     venue: "IEEE",
-    date: "Expected 2026",
-    status: "Accepted",
+    date: "2026",
+    status: "Published",
     abstract:
-      "A comparative study of multiple machine-learning algorithms for house-price prediction, evaluating model performance across approaches. Accepted; publication expected in 2026.",
+      "A comparative study of multiple machine-learning algorithms for house-price prediction, evaluating model performance across approaches.",
     href: "https://github.com/KuntaMallikRaj/house_price_prediction/blob/main/docs/paper.pdf",
-    diagram: "regression",
   },
   {
     title: "Targeted UI Updates over Change Data Capture: Refreshing Only What Changed to Reduce Latency",
@@ -333,29 +339,28 @@ export const publications: Publication[] = [
     status: "In progress",
     abstract:
       "Instead of reloading an entire page on every change, this work propagates only the changed data through Change Data Capture to refresh a single UI section — eliminating redundant fetching, serialization, and re-rendering, and cutting perceived latency in real-time dashboards.",
-    diagram: "cdc",
   },
 ];
 
 // SKILLS ---------------------------------------------------------------------
 export const skills: { group: string; items: string[] }[] = [
-  { group: "Languages", items: ["C++", "Java", "Python", "SQL"] },
+  { group: "Languages", items: ["Python", "SQL", "C++", "Java", "TypeScript"] },
   {
     group: "Backend",
-    items: ["FastAPI", "Flask", "REST APIs", "WebSockets", "Socket.IO", "Redis", "PostgreSQL", "MySQL"],
+    items: ["FastAPI", "Flask", "REST APIs", "WebSockets", "Socket.IO", "Redis", "PostgreSQL", "MySQL", "React", "Nginx", "LangChain"],
   },
   {
     group: "Cloud & Tools",
-    items: ["AWS (SQS, SNS, CloudWatch)", "Snowflake", "Docker", "CI/CD", "Grafana", "LangChain"],
+    items: ["AWS (SNS, SQS, IAM, API Gateway)", "Oracle Cloud", "Snowflake", "Terraform", "Helm", "Docker", "Grafana"],
   },
   {
     group: "Concepts",
     items: [
       "Distributed Systems",
-      "Event-Driven Architecture",
       "CDC",
-      "System Design",
+      "Event-Driven Architecture",
       "Concurrency Control",
+      "Multi-Tenancy",
       "Rate Limiting",
     ],
   },
@@ -370,7 +375,6 @@ export type Article = {
   summary: string;
   tags: string[];
   href: string;
-  diagram: "txn" | "autocomplete" | "latency" | "reads" | "syncasync";
 };
 
 export const articles: Article[] = [
@@ -381,7 +385,6 @@ export const articles: Article[] = [
       "Monoliths get ACID for free — distributed systems don't. Why cross-service transactions are hard, and the patterns (2PC, Saga) that keep money moving correctly when there's no single database to roll back.",
     tags: ["2PC", "Saga", "ACID", "Consistency"],
     href: "https://distributedsystemsbymallik.hashnode.dev/distributed-transactions-in-distributed-systems",
-    diagram: "txn",
   },
   {
     title: "Autocomplete in Distributed Systems",
@@ -390,7 +393,6 @@ export const articles: Article[] = [
       "Generating suggestions for a few users is easy; serving millions of concurrent users at single-digit-millisecond latency over billions of queries — with rankings updating in real time — is the real problem.",
     tags: ["Trie", "Caching", "Low Latency", "Ranking"],
     href: "https://distributedsystemsbymallik.hashnode.dev/autocomplete-in-distributed-systems",
-    diagram: "autocomplete",
   },
   {
     title: "Top 15 Strategies to Reduce Latency in Distributed Systems",
@@ -399,7 +401,6 @@ export const articles: Article[] = [
       "The real sources of latency — network calls, disk I/O, serialization, lock contention, cache misses, queue backlogs — and 15 concrete strategies to cut each one.",
     tags: ["Latency", "Caching", "Batching", "Performance"],
     href: "https://distributedsystemsbymallik.hashnode.dev/top-15-strategies-to-reduce-latency-in-distributed-systems",
-    diagram: "latency",
   },
   {
     title: "Handling High Reads in Distributed Systems",
@@ -408,7 +409,6 @@ export const articles: Article[] = [
       "Read-heavy systems face millions of reads/sec on the same hot data. Without the right layers the database becomes the bottleneck and failures cascade. How to absorb read load with caching and replicas.",
     tags: ["Read Replicas", "Caching", "Fan-out", "Scaling"],
     href: "https://distributedsystemsbymallik.hashnode.dev/handling-high-reads-in-distributed-systems",
-    diagram: "reads",
   },
   {
     title: "Synchronous vs Asynchronous Communication in Microservices",
@@ -417,18 +417,18 @@ export const articles: Article[] = [
       "Synchronous calls block on a response; async hands off and moves on. The choice directly shapes scalability, latency, and reliability — here's when to pick each in a microservices architecture.",
     tags: ["Microservices", "Messaging", "Queues", "Reliability"],
     href: "https://distributedsystemsbymallik.hashnode.dev/synchronous-vs-asynchronous-communication-in-microservices",
-    diagram: "syncasync",
   },
 ];
 
 export const achievements: string[] = [
   "Secured the highest placement package in my college batch.",
   "Became the #2 contributor in one team repository and #3 in another — within my first year on the team.",
-  "LeetCode 1719 rating (top 12%) · 1000+ problems solved across platforms.",
+  "LeetCode Knight (rating 1864), 1000+ problems solved across platforms.",
   "Rank 1102 / 27,473 in LeetCode Biweekly Contest 143.",
   "GeeksforGeeks Institute Rank #1.",
-  "Department Topper three consecutive years · awarded Silver Medal.",
-  "2 research papers — 1 published (Atlantis Press), 1 accepted (2026).",
+  "Published 2 research papers, in IEEE and Atlantis Press.",
+  "Invited as an alumni guest lecturer at Vignan Institute of Technology and Science on bridging academia and industry.",
+  "B.Tech in IT, Vignan Institute of Technology and Science (JNTUH), 2021–2025. CGPA 8.32, Department Topper for 2 years.",
 ];
 
 // OPEN SOURCE contributions --------------------------------------------------
@@ -444,7 +444,7 @@ export type Contribution = {
 export const openSource: Contribution[] = [
   {
     repo: "grimmory-tools/grimmory",
-    repoNote: "community fork of Booklore · 3.5k★",
+    repoNote: "community fork of Booklore, 3.5k stars",
     title: "fix(author-browser): convert AuthorMatchComponent state to signals",
     summary:
       "Fixed author search not auto-loading results by migrating the component's state to reactive signals — a cleaner, conflict-free update path.",
@@ -462,7 +462,7 @@ export const openSource: Contribution[] = [
   },
   {
     repo: "carlos-emr/carlos",
-    repoNote: "open-source Canadian EMR · HL7/FHIR · Spring",
+    repoNote: "open-source Canadian EMR",
     title: "fix: enable RateLimitFilter by default when WAF_RATE_LIMIT_ENABLED is absent",
     summary:
       "Made rate limiting secure-by-default — the WAF filter now engages when the config flag is absent, closing a gap where traffic could go unthrottled.",
@@ -488,45 +488,11 @@ export const openSource: Contribution[] = [
   },
 ];
 
-// LeetCode highlight stats (real, from profile) ------------------------------
-export const leetcodeStats: { value: string; label: string }[] = [
-  { value: "1719", label: "contest rating · top 12%" },
-  { value: "1000+", label: "problems solved" },
-  { value: "1102", label: "best contest rank" },
-];
-
 export const nav = [
-  { label: "Products", href: "/products" },
-  { label: "Experience", href: "/experience" },
-  { label: "Projects", href: "/projects" },
-  { label: "Tools", href: "/tools" },
-  { label: "Stories", href: "/stories" },
-  { label: "Writing", href: "/writing" },
-  { label: "About", href: "/about" },
-  { label: "Contact", href: "/contact" },
-];
-
-// Cards on the home page that link to each dedicated page --------------------
-import type { HomeVizKind } from "@/components/HomeViz";
-
-export type SiteSection = {
-  num: string;
-  label: string;
-  href: string;
-  blurb: string;
-  meta: string;
-  viz: HomeVizKind;
-};
-
-export const siteSections: SiteSection[] = [
-  { num: "01", label: "Founded products", href: "/products", blurb: "Products I built and shipped to real users.", meta: `${products.length} live`, viz: "orbit" },
-  { num: "02", label: "Experience", href: "/experience", blurb: "Production work — incidents, real-time pipelines, scale.", meta: experience.company, viz: "radar" },
-  { num: "03", label: "Projects", href: "/projects", blurb: "Backend & systems projects I build.", meta: `${projects.length} projects`, viz: "bars" },
-  { num: "04", label: "Developer tools", href: "/tools", blurb: "pip-installable libraries for backend teams.", meta: `${tools.length} tools`, viz: "terminal" },
-  { num: "05", label: "Production stories", href: "/stories", blurb: "Published engineering case studies.", meta: `${stories.length} case studies`, viz: "wave" },
-  { num: "06", label: "Technical writing", href: "/writing", blurb: "Distributed-systems deep-dives.", meta: `${articles.length} articles`, viz: "doc" },
-  { num: "07", label: "Open source", href: "/open-source", blurb: "Merged PRs & published contributions.", meta: `${openSource.length} contributions`, viz: "branch" },
-  { num: "08", label: "Publications", href: "/publications", blurb: "Peer-reviewed machine-learning research.", meta: `${publications.length} papers`, viz: "atom" },
-  { num: "09", label: "About & achievements", href: "/about", blurb: "Stack, achievements, and what I'm about.", meta: "profile", viz: "grid" },
-  { num: "10", label: "Contact", href: "/contact", blurb: "Let's talk — I'm open to work.", meta: "get in touch", viz: "ripple" },
+  { label: "Experience", href: "/experience/" },
+  { label: "Products", href: "/products/" },
+  { label: "Projects", href: "/projects/" },
+  { label: "Tools", href: "/tools/" },
+  { label: "Writing", href: "/writing/" },
+  { label: "About", href: "/about/" },
 ];

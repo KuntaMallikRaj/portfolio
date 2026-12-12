@@ -18,10 +18,10 @@ export default function CopyButton({ text }: { text: string }) {
   return (
     <button
       onClick={copy}
-      aria-label="Copy to clipboard"
-      className="shrink-0 rounded-md border border-border bg-surface-2 px-2.5 py-1 text-xs text-muted transition-colors hover:text-accent hover:border-accent-dim"
+      aria-label={`Copy ${text}`}
+      className="shrink-0 text-[0.875rem] text-link hover:underline"
     >
-      {copied ? "copied ✓" : "copy"}
+      {copied ? "Copied" : "Copy"}
     </button>
   );
 }

@@ -1,25 +1,42 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Archivo, IBM_Plex_Sans, IBM_Plex_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import { profile } from "@/lib/data";
-import Preloader from "@/components/Preloader";
-import ConstellationBackground from "@/components/ConstellationBackground";
-import CursorGlow from "@/components/CursorGlow";
-import ScrollProgress from "@/components/ScrollProgress";
-import CommandPalette from "@/components/CommandPalette";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import Sky from "@/components/Sky";
+import Interactions from "@/components/Interactions";
+import PageTransition from "@/components/PageTransition";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const plexSans = IBM_Plex_Sans({
+  variable: "--font-plex-sans",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+// Heavy grotesk for the name and section titles; the width axis lets the name run wide.
+const heavy = Archivo({
+  variable: "--font-archivo",
   subsets: ["latin"],
+  axes: ["wdth"],
+});
+
+const display = Instrument_Serif({
+  variable: "--font-instrument-serif",
+  subsets: ["latin"],
+  weight: ["400"],
+  style: ["normal", "italic"],
+});
+
+const plexMono = IBM_Plex_Mono({
+  variable: "--font-plex-mono",
+  subsets: ["latin"],
+  weight: ["400"],
 });
 
 export const metadata: Metadata = {
-  title: `${profile.name} — ${profile.title}`,
+  title: `${profile.name}, ${profile.title}`,
   description: profile.tagline,
   authors: [{ name: profile.name }],
   keywords: [
@@ -31,7 +48,7 @@ export const metadata: Metadata = {
     "Software Engineer",
   ],
   openGraph: {
-    title: `${profile.name} — ${profile.title}`,
+    title: `${profile.name}, ${profile.title}`,
     description: profile.tagline,
     type: "website",
   },
@@ -45,15 +62,26 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      data-theme="light"
+      suppressHydrationWarning
+      className={`${plexSans.variable} ${plexMono.variable} ${display.variable} ${heavy.variable}`}
     >
-      <body className="min-h-full flex flex-col">
-        <Preloader />
-        <ConstellationBackground />
-        <CursorGlow />
-        <ScrollProgress />
-        <CommandPalette />
-        <main className="flex-1">{children}</main>
+      <head>
+        {/* Apply the saved theme, or the system setting, before first paint. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem("theme");if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t)}catch(e){}})()`,
+          }}
+        />
+      </head>
+      <body className="relative flex min-h-screen flex-col">
+        <Sky />
+        <Header />
+        <main className="flex-1">
+          <PageTransition>{children}</PageTransition>
+        </main>
+        <Interactions />
+        <Footer />
       </body>
     </html>
   );

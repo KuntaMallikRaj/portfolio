@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 export default function Page() {
   const router = useRouter();
   useEffect(() => {
-    router.replace("/about");
+    router.replace("/about/");
   }, [router]);
   return null;
 }

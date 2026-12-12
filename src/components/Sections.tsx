@@ -1,580 +1,609 @@
 import type { ReactNode } from "react";
-import Reveal from "@/components/Reveal";
-import SpotlightCard from "@/components/SpotlightCard";
-import StoryDiagram from "@/components/StoryDiagram";
-import CopyButton from "@/components/CopyButton";
-import AnimatedCounter from "@/components/AnimatedCounter";
-import LeetCodeStats from "@/components/LeetCodeStats";
-import HomeViz, { type HomeVizKind } from "@/components/HomeViz";
-import ScrambleText from "@/components/ScrambleText";
-
-const SKILL_VIZ: HomeVizKind[] = ["terminal", "wave", "radar", "atom"];
-import { Tag, PageShell, PageHeader } from "@/components/ui";
 import {
   profile,
   experience,
   products,
   tools,
+  vscodeExtension,
   projects,
   stories,
   storiesBlogUrl,
+  articles,
   articlesBlogUrl,
   publications,
-  skills,
-  articles,
-  achievements,
   openSource,
+  achievements,
+  skills,
 } from "@/lib/data";
+import CopyButton from "@/components/CopyButton";
+import Pipeline from "@/components/Pipeline";
+import CountUp from "@/components/CountUp";
 
-export type SectionVariant = "page" | "inline";
-type SectionProps = { variant?: SectionVariant };
+// -----------------------------------------------------------------------------
+// Layout primitives
+// -----------------------------------------------------------------------------
 
-function HashnodeLink({ href, label }: { href: string; label: string }) {
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="mb-1 shrink-0 font-mono text-xs text-muted transition-colors hover:text-accent"
-    >
-      {label} ↗
-    </a>
-  );
+type Level = "h1" | "h2";
+
+export function Page({ children }: { children: ReactNode }) {
+  return <div className="mx-auto w-full max-w-[1080px] px-6 sm:px-10">{children}</div>;
 }
 
-// Renders a section either as a standalone page or inline on the landing page.
-function SectionFrame({
-  variant,
+function Section({
   id,
-  num,
   title,
-  kicker,
-  right,
+  level = "h2",
+  note,
   children,
 }: {
-  variant: SectionVariant;
   id: string;
-  num: string;
   title: string;
-  kicker?: string;
-  right?: ReactNode;
+  level?: Level;
+  note?: ReactNode;
   children: ReactNode;
 }) {
-  if (variant === "inline") {
-    return (
-      <section id={id} className="mx-auto max-w-5xl scroll-mt-20 px-5 py-16 sm:py-20">
-        <Reveal>
-          <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <div className="mb-2 flex items-center gap-3 font-mono text-xs text-accent">
-                <span>{num}</span>
-                <span className="h-px w-8 bg-accent-dim" />
-                {kicker && <span className="text-faint">{kicker}</span>}
-              </div>
-              <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-                <ScrambleText text={title} />
-              </h2>
-            </div>
-            {right}
-          </div>
-        </Reveal>
-        {children}
-      </section>
-    );
-  }
+  const Heading = level;
   return (
-    <PageShell>
-      <Reveal>
-        <PageHeader num={num} title={title} kicker={kicker} right={right} />
-      </Reveal>
+    <section id={id} className="mt-24 first:mt-16 sm:mt-32">
+      <div className="mb-12 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+        <Heading
+          className={
+            level === "h1"
+              ? "font-heavy text-[2.75rem] leading-none tracking-[-0.035em] sm:text-[4.25rem]"
+              : "font-heavy text-[2.5rem] leading-none tracking-[-0.035em] sm:text-[3.75rem]"
+          }
+        >
+          <span className="heading-reveal inline-block">
+            {title}
+            <span aria-hidden className="text-muted">.</span>
+          </span>
+        </Heading>
+        {note && <p className="max-w-[28ch] text-[0.9375rem] text-muted sm:text-right">{note}</p>}
+      </div>
       {children}
-    </PageShell>
+    </section>
   );
 }
 
-// 01 — FOUNDED PRODUCTS ------------------------------------------------------
-export function ProductsSection({ variant = "page" }: SectionProps = {}) {
+// Two-column row: a narrow margin for the figure or date, then the prose.
+function Entry({ aside, children }: { aside?: ReactNode; children: ReactNode }) {
   return (
-    <SectionFrame variant={variant} id="products" num="01" title="Founded products" kicker="shipped & live">
-      <div className="grid gap-5">
-        {products.map((p, i) => (
-          <Reveal key={p.name} delay={i * 80}>
-            <SpotlightCard tilt={false} className="p-6 sm:p-8">
-              <StoryDiagram kind={p.diagram} />
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div>
-                  <div className="flex items-center gap-3">
-                    <h3 className="text-xl font-semibold">{p.name}</h3>
-                    <span className="rounded-full border border-accent-dim bg-accent/10 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wide text-accent">
-                      {p.role.split("·")[0].trim()}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-muted">{p.tagline}</p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {p.links.map((l) => (
-                    <a
-                      key={l.href}
-                      href={l.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="rounded-md border border-border bg-surface-2 px-3 py-1.5 text-sm text-foreground transition-colors hover:border-accent-dim hover:text-accent"
-                    >
-                      {l.label} ↗
-                    </a>
-                  ))}
-                </div>
-              </div>
-
-              <p className="mt-4 max-w-2xl leading-relaxed text-foreground/85">{p.description}</p>
-
-              {p.metrics && (
-                <div className="mt-6 flex flex-wrap gap-6">
-                  {p.metrics.map((m) => (
-                    <div key={m.label}>
-                      <div className="font-mono text-lg font-semibold text-accent">
-                        <AnimatedCounter value={m.value} />
-                      </div>
-                      <div className="text-xs text-muted">{m.label}</div>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              <p className="mt-6 font-mono text-xs text-faint">built with {p.stack.join(" · ")}</p>
-            </SpotlightCard>
-          </Reveal>
-        ))}
-      </div>
-    </SectionFrame>
+    <div className="grid gap-x-10 gap-y-1 sm:grid-cols-[11rem_minmax(0,1fr)]">
+      <div className="figure text-[0.875rem] leading-6 text-muted sm:pt-[0.15rem] sm:text-right">{aside}</div>
+      <div className="max-w-[66ch]">{children}</div>
+    </div>
   );
 }
 
-// 02 — EXPERIENCE ------------------------------------------------------------
-export function ExperienceSection({ variant = "page" }: SectionProps = {}) {
+function Panel({ children, className = "", padded = true }: { children: ReactNode; className?: string; padded?: boolean }) {
   return (
-    <SectionFrame variant={variant} id="experience" num="02" title="Experience" kicker="production, at scale">
-      <Reveal className="mb-5">
-        <SpotlightCard tilt={false} className="p-6 sm:p-8">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h3 className="text-xl font-semibold">
-              {experience.role} · <span className="text-accent">{experience.company}</span>
-            </h3>
-            <span className="font-mono text-sm text-muted">
-              {experience.period} · {experience.type}
+    <div
+      className={`rounded-2xl border border-rule bg-surface panel backdrop-blur-md transition-colors duration-300 hover:border-muted/45 ${padded ? "p-6" : ""} ${className}`}
+    >
+      {children}
+    </div>
+  );
+}
+
+function Title({ children, href, size = "base" }: { children: ReactNode; href?: string; size?: "base" | "lg" }) {
+  const cls = size === "lg" ? "text-[1.25rem] font-medium leading-snug" : "font-medium leading-snug";
+  return (
+    <h3 className={cls}>
+      {href ? (
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-foreground underline decoration-rule underline-offset-4 hover:decoration-foreground"
+        >
+          {children}
+        </a>
+      ) : (
+        children
+      )}
+    </h3>
+  );
+}
+
+function Tags({ items }: { items: string[] }) {
+  return (
+    <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Tech stack">
+      {items.map((t) => (
+        <li key={t} className="rounded-[4px] border border-rule bg-background px-2 py-0.5 text-[0.8125rem] leading-5 text-muted">
+          {t}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Links({ links }: { links: { label: string; href: string }[] }) {
+  if (!links.length) return null;
+  return (
+    <p className="mt-4 flex flex-wrap gap-x-5 text-[0.9375rem]">
+      {links.map((l) => (
+        <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer">
+          {l.label}
+        </a>
+      ))}
+    </p>
+  );
+}
+
+function Badge({ children, tone = "neutral" }: { children: ReactNode; tone?: "neutral" | "good" }) {
+  const cls =
+    tone === "good"
+      ? "border-foreground text-foreground"
+      : "border-rule text-muted";
+  return <span className={`inline-block rounded-full border px-2 py-px text-[0.75rem] leading-5 ${cls}`}>{children}</span>;
+}
+
+// -----------------------------------------------------------------------------
+// Sections
+// -----------------------------------------------------------------------------
+
+// A paper plane loops across the hero on a dotted flight path, behind the name.
+function HeroFlight() {
+  const path = "M -60 330 C 200 400, 330 90, 600 150 S 960 380, 1260 70";
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 1200 420"
+      preserveAspectRatio="xMidYMid slice"
+      className="pointer-events-none absolute inset-x-[-10vw] -top-10 h-[calc(100%+5rem)] w-[calc(100%+20vw)] text-muted"
+    >
+      <path d={path} fill="none" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.6" strokeDasharray="0.5 9" strokeLinecap="round" />
+      <g className="hero-plane text-foreground">
+        <g transform="rotate(45) translate(-12 -12)">
+          <path d="M21 3 3 10.5l6.8 2.7L12.5 21 21 3Zm-9.9 9.4L17 7l-4.7 6.9-1.2-1.5Z" fill="currentColor" />
+        </g>
+        <animateMotion dur="14s" repeatCount="indefinite" rotate="auto" path={path} keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines="0.45 0 0.55 1" />
+        <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.06;0.92;1" dur="14s" repeatCount="indefinite" />
+      </g>
+    </svg>
+  );
+}
+
+export function Intro() {
+  const first = profile.name.split(" ")[0];
+  const rest = profile.name.slice(first.length + 1);
+  return (
+    <section className="relative -mt-[4.5rem] overflow-hidden pt-[4.5rem]">
+      <div className="relative mx-auto w-full max-w-[1180px] px-6 pb-20 pt-14 sm:px-10 sm:pt-20">
+        {profile.openToWork && (
+          <p className="enter mx-auto flex w-fit items-center gap-2.5 rounded-full border border-rule bg-surface py-1 pl-1 pr-4 text-[0.875rem] text-muted shadow-[0_6px_20px_-12px_rgb(14_23_28/0.3)] backdrop-blur">
+            <span className="relative shrink-0">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={profile.avatar}
+                alt=""
+                width={32}
+                height={32}
+                className="h-8 w-8 rounded-full bg-[#e8eef0] object-cover ring-1 ring-rule"
+              />
+              <span aria-hidden className="absolute -bottom-px -right-px h-2.5 w-2.5 rounded-full border-2 border-background bg-emerald-500" />
             </span>
-          </div>
-          <p className="mt-3 max-w-2xl leading-relaxed text-muted">{experience.summary}</p>
-        </SpotlightCard>
-      </Reveal>
-      <div className="grid gap-5 sm:grid-cols-2">
-        {experience.highlights.map((h, i) => (
-          <Reveal key={h.text} delay={i * 70}>
-            <SpotlightCard className="flex h-full flex-col p-6">
-              <StoryDiagram kind={h.diagram} />
-              <p className="text-sm leading-relaxed text-foreground/85">{h.text}</p>
-            </SpotlightCard>
-          </Reveal>
-        ))}
-      </div>
-    </SectionFrame>
-  );
-}
-
-// 03 — PROJECTS --------------------------------------------------------------
-export function ProjectsSection({ variant = "page" }: SectionProps = {}) {
-  return (
-    <SectionFrame variant={variant} id="projects" num="03" title="Projects" kicker="things I build">
-      <div className="grid gap-5 sm:grid-cols-2">
-        {projects.map((p, i) => (
-          <Reveal key={p.name} delay={i * 70}>
-            <SpotlightCard className="flex h-full flex-col p-6">
-              <StoryDiagram kind={p.diagram} />
-              <div className="flex items-start justify-between gap-3">
-                <h3 className="font-semibold leading-snug">{p.name}</h3>
-                {p.status === "wip" && (
-                  <span className="shrink-0 rounded-full border border-border bg-surface-2 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wide text-faint">
-                    in progress
-                  </span>
-                )}
-              </div>
-              <p className="mt-2 text-sm leading-relaxed text-muted">{p.description}</p>
-              <ul className="mt-4 space-y-2">
-                {p.highlights.map((h) => (
-                  <li key={h} className="flex gap-2 text-xs leading-relaxed text-foreground/75">
-                    <span className="text-accent">›</span>
-                    {h}
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-4 flex flex-wrap gap-1.5">
-                {p.stack.map((t) => (
-                  <Tag key={t}>{t}</Tag>
-                ))}
-              </div>
-              <div className="mt-5 flex gap-3 border-t border-border pt-4">
-                {p.links.length > 0 ? (
-                  p.links.map((l) => (
-                    <a
-                      key={l.href}
-                      href={l.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-sm text-foreground transition-colors hover:text-accent"
-                    >
-                      {l.label} ↗
-                    </a>
-                  ))
-                ) : (
-                  <span className="text-sm text-faint">links coming soon</span>
-                )}
-              </div>
-            </SpotlightCard>
-          </Reveal>
-        ))}
-      </div>
-    </SectionFrame>
-  );
-}
-
-// 04 — DEV TOOLS -------------------------------------------------------------
-export function ToolsSection({ variant = "page" }: SectionProps = {}) {
-  return (
-    <SectionFrame variant={variant} id="tools" num="04" title="Developer tools" kicker="pip-installable">
-      <div className="grid gap-5 sm:grid-cols-3">
-        {tools.map((t, i) => (
-          <Reveal key={t.name} delay={i * 70}>
-            <SpotlightCard className="flex h-full flex-col p-6">
-              <StoryDiagram kind={t.diagram} />
-              <h3 className="font-mono font-semibold text-accent">{t.name}</h3>
-              <p className="mt-3 flex-1 text-sm leading-relaxed text-muted">{t.description}</p>
-              <div className="mt-4 flex items-center gap-2 rounded-md border border-border bg-background px-3 py-2">
-                <code className="flex-1 truncate font-mono text-xs text-foreground/80">$ {t.install}</code>
-                <CopyButton text={t.install} />
-              </div>
-              {t.links.length > 0 && (
-                <div className="mt-3 flex items-center gap-4">
-                  <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wide text-accent">
-                    <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-                    live on pypi
-                  </span>
-                  {t.links.map((l) => (
-                    <a
-                      key={l.href}
-                      href={l.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-mono text-xs text-muted transition-colors hover:text-accent"
-                    >
-                      {l.label} ↗
-                    </a>
-                  ))}
-                </div>
-              )}
-            </SpotlightCard>
-          </Reveal>
-        ))}
-      </div>
-    </SectionFrame>
-  );
-}
-
-// 05 — PRODUCTION STORIES ----------------------------------------------------
-export function StoriesSection({ variant = "page" }: SectionProps = {}) {
-  return (
-    <SectionFrame
-      variant={variant}
-      id="stories"
-      num="05"
-      title="Production stories"
-      kicker="published engineering case studies"
-      right={<HashnodeLink href={storiesBlogUrl} label="all stories on Hashnode" />}
-    >
-      <div className="grid gap-5 sm:grid-cols-2">
-        {stories.map((s, i) => (
-          <Reveal key={s.title} delay={i * 70}>
-            <SpotlightCard as="div" className="flex h-full flex-col p-6 sm:p-7">
-              <a href={s.href} target="_blank" rel="noopener noreferrer" className="flex h-full flex-col">
-                <StoryDiagram kind={s.diagram} />
-                <div className="flex items-center justify-between gap-3">
-                  <p className="font-mono text-xs text-faint">{s.context}</p>
-                  {s.metric && (
-                    <span className="shrink-0 rounded-full border border-accent-dim bg-accent/10 px-2 py-0.5 font-mono text-[10px] font-medium text-accent">
-                      {s.metric}
-                    </span>
-                  )}
-                </div>
-                <h3 className="mt-2 text-lg font-semibold leading-snug group-hover:text-accent">{s.title}</h3>
-                <p className="mt-3 flex-1 text-sm leading-relaxed text-muted">{s.summary}</p>
-                <div className="mt-4 flex flex-wrap gap-1.5">
-                  {s.tags.map((t) => (
-                    <Tag key={t}>{t}</Tag>
-                  ))}
-                </div>
-                <span className="mt-5 border-t border-border pt-4 text-sm font-medium text-foreground transition-colors group-hover:text-accent">
-                  Read the full story ↗
-                </span>
-              </a>
-            </SpotlightCard>
-          </Reveal>
-        ))}
-      </div>
-    </SectionFrame>
-  );
-}
-
-// 06 — TECHNICAL WRITING -----------------------------------------------------
-export function WritingSection({ variant = "page" }: SectionProps = {}) {
-  return (
-    <SectionFrame
-      variant={variant}
-      id="writing"
-      num="06"
-      title="Technical writing"
-      kicker="distributed-systems deep-dives"
-      right={<HashnodeLink href={articlesBlogUrl} label="all articles on Hashnode" />}
-    >
-      <div className="grid gap-5 sm:grid-cols-2">
-        {articles.map((a, i) => (
-          <Reveal key={a.href} delay={i * 70}>
-            <SpotlightCard as="div" className="flex h-full flex-col p-6 sm:p-7">
-              <a href={a.href} target="_blank" rel="noopener noreferrer" className="flex h-full flex-col">
-                <StoryDiagram kind={a.diagram} />
-                <p className="font-mono text-xs text-faint">{a.context}</p>
-                <h3 className="mt-2 text-lg font-semibold leading-snug group-hover:text-accent">{a.title}</h3>
-                <p className="mt-3 flex-1 text-sm leading-relaxed text-muted">{a.summary}</p>
-                <div className="mt-4 flex flex-wrap gap-1.5">
-                  {a.tags.map((t) => (
-                    <Tag key={t}>{t}</Tag>
-                  ))}
-                </div>
-                <span className="mt-5 border-t border-border pt-4 text-sm font-medium text-foreground transition-colors group-hover:text-accent">
-                  Read the article ↗
-                </span>
-              </a>
-            </SpotlightCard>
-          </Reveal>
-        ))}
-      </div>
-    </SectionFrame>
-  );
-}
-
-// 07 — OPEN SOURCE -----------------------------------------------------------
-export function OpenSourceSection({ variant = "page" }: SectionProps = {}) {
-  const badge = (status: (typeof openSource)[number]["status"]) => {
-    if (status === "open") return { label: "open", cls: "border-border bg-surface-2 text-faint" };
-    return { label: status === "published" ? "✓ published" : "✓ merged", cls: "border-accent-dim bg-accent/10 text-accent" };
-  };
-  return (
-    <SectionFrame variant={variant} id="open-source" num="07" title="Open source" kicker="merged PRs & published work">
-      <div className="grid gap-4 sm:grid-cols-2">
-        {openSource.map((c, i) => {
-          const b = badge(c.status);
-          return (
-            <Reveal key={c.href} delay={i * 60}>
-              <a href={c.href} target="_blank" rel="noopener noreferrer" className="block h-full">
-                <SpotlightCard as="div" className="flex h-full flex-col p-6">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono text-sm text-accent">{c.repo}</span>
-                    <span className={`rounded-full border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wide ${b.cls}`}>
-                      {b.label}
-                    </span>
-                  </div>
-                  <p className="mt-1 font-mono text-xs text-faint">{c.repoNote}</p>
-                  <p className="mt-3 font-mono text-sm text-foreground/90">{c.title}</p>
-                  <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">{c.summary}</p>
-                  <span className="mt-4 inline-block border-t border-border pt-4 text-sm font-medium text-foreground transition-colors group-hover:text-accent">
-                    {c.status === "published" ? "Read the article ↗" : "View pull request ↗"}
-                  </span>
-                </SpotlightCard>
-              </a>
-            </Reveal>
-          );
-        })}
-      </div>
-    </SectionFrame>
-  );
-}
-
-// 08 — PUBLICATIONS ----------------------------------------------------------
-export function PublicationsSection({ variant = "page" }: SectionProps = {}) {
-  return (
-    <SectionFrame variant={variant} id="publications" num="08" title="Publications" kicker="peer-reviewed research">
-      <div className="grid gap-5">
-        {publications.map((p, i) => (
-          <Reveal key={p.title} delay={i * 80}>
-            <SpotlightCard as="div" tilt={false} className="p-6 sm:p-7">
-              <StoryDiagram kind={p.diagram} />
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="font-mono text-xs text-faint">
-                  {p.venue}
-                  {p.date ? ` · ${p.date}` : ""}
-                </p>
-                <span
-                  className={`rounded-full border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wide ${
-                    p.status === "Published"
-                      ? "border-accent-dim bg-accent/10 text-accent"
-                      : p.status === "Accepted"
-                        ? "border-border bg-surface-2 text-faint"
-                        : "border-[#e0a23c]/40 bg-[#e0a23c]/10 text-[#e0a23c]"
-                  }`}
-                >
-                  {p.status === "Published" ? "published" : p.status === "Accepted" ? "accepted" : "in progress"}
-                </span>
-              </div>
-              <h3 className="mt-2 text-lg font-semibold leading-snug">{p.title}</h3>
-              <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted">{p.abstract}</p>
-              {p.href && (
-                <a
-                  href={p.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-5 inline-block border-t border-border pt-4 text-sm font-medium text-foreground transition-colors hover:text-accent"
-                >
-                  Show publication ↗
-                </a>
-              )}
-            </SpotlightCard>
-          </Reveal>
-        ))}
-      </div>
-    </SectionFrame>
-  );
-}
-
-// 09 — ABOUT & ACHIEVEMENTS --------------------------------------------------
-export function AboutSection({ variant = "page" }: SectionProps = {}) {
-  return (
-    <SectionFrame variant={variant} id="about" num="09" title="About & achievements" kicker="who I am · the track record">
-      {/* intro: bio + leetcode highlight */}
-      <div className="mb-12 grid gap-5 lg:grid-cols-[1.3fr_1fr]">
-        <Reveal>
-          <SpotlightCard as="div" tilt={false} className="h-full p-6 sm:p-8">
-            <p className="font-mono text-xs text-accent">{"// whoami"}</p>
-            <p className="mt-4 text-lg leading-relaxed text-foreground/90">{profile.bio}</p>
-            <div className="mt-6 flex flex-wrap gap-2">
-              <Tag>{profile.title}</Tag>
-              <Tag>{profile.location}</Tag>
-              <Tag>open to work</Tag>
-            </div>
-          </SpotlightCard>
-        </Reveal>
-        <Reveal delay={80}>
-          <LeetCodeStats />
-        </Reveal>
-      </div>
-
-      {/* stack */}
-      <Reveal>
-        <h3 className="mb-1 text-xl font-semibold tracking-tight">Stack &amp; skills</h3>
-        <p className="mb-5 font-mono text-xs text-faint">what I work with</p>
-      </Reveal>
-      <div className="grid gap-5 sm:grid-cols-2">
-        {skills.map((g, i) => (
-          <Reveal key={g.group} delay={i * 60}>
-            <SpotlightCard as="div" className="p-6">
-              <HomeViz kind={SKILL_VIZ[i % SKILL_VIZ.length]} />
-              <h3 className="font-mono text-sm text-accent">{g.group}</h3>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {g.items.map((s) => (
-                  <Tag key={s}>{s}</Tag>
-                ))}
-              </div>
-            </SpotlightCard>
-          </Reveal>
-        ))}
-      </div>
-
-      {/* achievements */}
-      <Reveal className="mt-12">
-        <h3 className="mb-1 text-xl font-semibold tracking-tight">Achievements</h3>
-        <p className="mb-5 font-mono text-xs text-faint">the track record</p>
-        <StoryDiagram kind="trajectory" />
-      </Reveal>
-      <div className="grid gap-4 sm:grid-cols-2">
-        {achievements.map((a, i) => (
-          <Reveal key={a} delay={i * 60}>
-            <SpotlightCard as="div" className="relative h-full overflow-hidden p-6">
-              <span className="pointer-events-none absolute -right-1 -top-3 select-none font-mono text-6xl font-bold text-accent/10">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <p className="relative text-sm leading-relaxed text-foreground/90">{a}</p>
-            </SpotlightCard>
-          </Reveal>
-        ))}
-      </div>
-    </SectionFrame>
-  );
-}
-
-// 10 — CONTACT ---------------------------------------------------------------
-export function ContactSection({ variant = "page" }: SectionProps = {}) {
-  return (
-    <SectionFrame variant={variant} id="contact" num="10" title="Contact" kicker="let's talk">
-      <div className="grid gap-5 lg:grid-cols-[1.05fr_0.95fr]">
-        {/* CTA */}
-        <Reveal>
-          <SpotlightCard as="div" tilt={false} className="glow flex h-full flex-col justify-center p-8 sm:p-10">
-            <p className="inline-flex items-center gap-2 font-mono text-xs text-accent">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
-              open to work
-            </p>
-            <h3 className="mt-4 text-2xl font-semibold tracking-tight sm:text-3xl">
-              Building something that needs to scale?
-            </h3>
-            <p className="mt-3 max-w-md leading-relaxed text-muted">{profile.bio}</p>
-            <a
-              href={`mailto:${profile.email}`}
-              className="mt-6 inline-flex w-fit items-center gap-2 rounded-md bg-accent px-5 py-2.5 text-sm font-medium text-[#06281d] transition-opacity hover:opacity-90"
+            Open to backend and distributed-systems roles
+          </p>
+        )}
+        <div className="relative mt-8 text-center">
+          <HeroFlight />
+          <h1 className="relative leading-[0.86]">
+            <span className="enter font-heavy block text-[1.5rem] tracking-[-0.02em] text-muted sm:text-[2.25rem]" style={{ animationDelay: "120ms" }}>{first}</span>{" "}
+            <span className="sr-only">{rest}</span>
+            <span
+              aria-hidden
+              className="block overflow-hidden whitespace-nowrap pb-[0.04em] font-heavy-wide text-[clamp(2.5rem,11.6vw,10.75rem)] uppercase tracking-[-0.04em]"
             >
-              {profile.email} →
-            </a>
-          </SpotlightCard>
-        </Reveal>
-
-        {/* social cards */}
-        <div className="grid grid-cols-2 gap-4">
-          {[
-            { label: "LinkedIn", handle: "in/kuntamallikraj", href: profile.socials.linkedin, slug: "linkedin" },
-            { label: "GitHub", handle: "@KuntaMallikRaj", href: profile.socials.github, slug: "github" },
-            { label: "LeetCode", handle: "@mallik_1503 · 1719", href: profile.socials.leetcode, slug: "leetcode" },
-            { label: "GeeksforGeeks", handle: "rank #1 · institute", href: profile.socials.gfg, slug: "geeksforgeeks" },
-          ].map((s, i) => (
-            <Reveal key={s.href} delay={i * 60}>
-              <a href={s.href} target="_blank" rel="noopener noreferrer" className="block h-full">
-                <SpotlightCard className="flex h-full flex-col justify-between p-5">
-                  <div className="flex items-center justify-between">
-                    {s.slug === "linkedin" ? (
-                      <svg
-                        viewBox="0 0 24 24"
-                        className="h-6 w-6 fill-muted opacity-80 transition group-hover:opacity-100"
-                        aria-label="LinkedIn logo"
-                      >
-                        <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z" />
-                      </svg>
-                    ) : (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={`https://cdn.simpleicons.org/${s.slug}/8b919e`}
-                        alt={`${s.label} logo`}
-                        width={26}
-                        height={26}
-                        className="h-6 w-6 opacity-80 transition group-hover:opacity-100"
-                      />
-                    )}
-                    <span className="text-faint transition-transform group-hover:translate-x-0.5 group-hover:text-accent">↗</span>
-                  </div>
-                  <div className="mt-5">
-                    <p className="font-mono text-sm text-accent">{s.label}</p>
-                    <p className="mt-0.5 font-mono text-xs text-muted">{s.handle}</p>
-                  </div>
-                </SpotlightCard>
+              {Array.from(rest).map((ch, i) => (
+                <span key={i} className="letter" style={{ animationDelay: `${220 + i * 45}ms` }}>
+                  {ch === " " ? "\u00a0" : ch}
+                </span>
+              ))}
+            </span>
+          </h1>
+          <p style={{ animationDelay: "800ms" }} className="enter relative mt-7 text-[1.25rem] font-medium tracking-[-0.01em] text-muted sm:text-[1.625rem]">
+            <span className="sr-only">I build real-time systems, event-driven backends, and products people use.</span>
+            <span aria-hidden>
+              I build{" "}
+              <span className="rotator text-foreground">
+                <span>real-time systems.</span>
+                <span>event-driven backends.</span>
+                <span>products people use.</span>
+              </span>
+            </span>
+          </p>
+        </div>
+        <div className="mt-14 grid items-start gap-14 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-16">
+          <div className="enter max-w-[58ch]" style={{ animationDelay: "950ms" }}>
+            <p className="text-[1.375rem] font-medium leading-snug tracking-[-0.01em]">
+              {experience.role} at {experience.company}, building real-time backend systems in{" "}
+              {profile.location.split(",")[0]}.
+            </p>
+            <p className="mt-5 text-muted">{profile.bio}</p>
+            <div className="mt-9 flex flex-wrap items-center gap-3">
+              <a
+                href={profile.resumeUrl}
+                className="rounded-full bg-foreground px-5 py-2.5 text-[0.9375rem] font-medium text-background hover:no-underline hover:opacity-85"
+              >
+                Download résumé
               </a>
-            </Reveal>
-          ))}
+              <a
+                href={`mailto:${profile.email}`}
+                className="rounded-full border border-rule bg-background px-5 py-2.5 text-[0.9375rem] font-medium text-foreground hover:border-foreground hover:no-underline"
+              >
+                Email me
+              </a>
+              <span className="ml-2 flex gap-5 text-[0.9375rem]">
+                <a href={profile.socials.github} target="_blank" rel="noopener noreferrer" className="text-muted hover:text-foreground">
+                  GitHub
+                </a>
+                <a href={profile.socials.linkedin} target="_blank" rel="noopener noreferrer" className="text-muted hover:text-foreground">
+                  LinkedIn
+                </a>
+              </span>
+            </div>
+          </div>
+          <div className="enter" style={{ animationDelay: "1100ms" }}>
+            <div data-tilt>
+              <Pipeline />
+            </div>
+          </div>
         </div>
       </div>
-    </SectionFrame>
+    </section>
+  );
+}
+
+export function ExperienceSection({ level }: { level?: Level }) {
+  return (
+    <Section id="experience" title="Experience" level={level}>
+      <div className="flight relative">
+        <span aria-hidden className="flight-fill absolute left-0 top-0 w-[2px] -translate-x-1/2 rounded-full bg-foreground sm:left-[13.5rem]" />
+        {/* Paper plane that flies down the dotted path as you scroll (static where unsupported). */}
+        <svg
+          aria-hidden
+          viewBox="0 0 24 24"
+          className="plane absolute left-[-11px] z-10 h-[22px] w-[22px] rotate-[135deg] text-foreground drop-shadow-[0_4px_6px_rgb(0_0_0/0.2)] sm:left-[calc(13.5rem-11px)]"
+          fill="currentColor"
+        >
+          <path d="M21 3 3 10.5l6.8 2.7L12.5 21 21 3Zm-9.9 9.4L17 7l-4.7 6.9-1.2-1.5Z" />
+        </svg>
+        <Entry aside={experience.period.replace("–", "to")}>
+          <div className="relative pb-8 pl-8">
+            <span aria-hidden className="flight-rail absolute bottom-0 left-[-4px] top-6 w-[9px]" />
+            <span aria-hidden className="absolute -left-[6px] top-[0.35rem] h-[13px] w-[13px] rounded-full border-2 border-foreground bg-foreground" />
+            <Title size="lg">
+              {experience.role}, {experience.company}
+            </Title>
+            <p className="text-muted">{experience.type}</p>
+            <p className="mt-3">{experience.summary}</p>
+          </div>
+        </Entry>
+        {experience.highlights.map((h, i) => (
+          <Entry key={h.text} aside={<span className="font-display text-[1.625rem] leading-none text-figure"><CountUp value={h.metric} /></span>}>
+            <div className={`relative pl-8 ${i === experience.highlights.length - 1 ? "pb-1" : "pb-7"}`}>
+              {i < experience.highlights.length - 1 && (
+                <span aria-hidden className="flight-rail absolute bottom-0 left-[-4px] top-[1.1rem] w-[9px]" />
+              )}
+              <span aria-hidden className="absolute -left-[4px] top-[0.5rem] h-[9px] w-[9px] rounded-full border-2 border-foreground bg-background" />
+              <p>{h.text}</p>
+            </div>
+          </Entry>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+export function ProductsSection({ level }: { level?: Level }) {
+  return (
+    <Section id="products" title="Products I founded" level={level} note="Built and run on my own time">
+      <div className="space-y-8">
+        {products.map((p, i) => (
+          <Panel key={p.name} padded={false} className="grid gap-8 overflow-hidden lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+            <div className="p-6 pb-0 lg:p-8 lg:pr-0">
+              <div className="flex items-center gap-3">
+                <Title href={p.links[0]?.href} size="lg">
+                  {p.name}
+                </Title>
+                {p.status === "live" && <Badge tone="good">Live</Badge>}
+              </div>
+              <p className="mt-1 text-muted">{p.tagline}</p>
+              {p.metrics && (
+                <dl className="figure mt-6 flex flex-wrap gap-x-8 gap-y-3">
+                  {p.metrics.map((m) => (
+                    <div key={m.label} className="flex flex-col-reverse">
+                      <dt className="mt-1 text-[0.8125rem] text-muted">{m.label}</dt>
+                      <dd className="font-display text-[2.5rem] leading-none text-figure"><CountUp value={m.value} /></dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              <p className="mt-6">{p.description}</p>
+              <Tags items={p.stack} />
+            </div>
+            {p.image && (
+              <a
+                href={p.links[0]?.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group block self-center px-8 pb-10 lg:py-10 lg:pl-0 lg:pr-10"
+                aria-label={`Open ${p.name}`}
+              >
+                <div
+                  className="photo-card rounded-[4px] bg-white p-2.5 pb-9 shadow-[0_22px_45px_-18px_rgb(13_21_34/0.45)] transition-transform duration-500"
+                  style={{ "--tilt": i % 2 ? "2deg" : "-2deg" } as React.CSSProperties}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={p.image}
+                    alt={`${p.name} home page`}
+                    loading="lazy"
+                    className="aspect-[16/10] w-full rounded-[2px] object-cover object-top grayscale transition duration-500 group-hover:grayscale-0"
+                  />
+                  <p className="mt-2.5 px-1 text-[0.8125rem] text-[#5a6779]">{p.links[0]?.label}</p>
+                </div>
+              </a>
+            )}
+          </Panel>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+export function ProjectsSection({ level }: { level?: Level }) {
+  return (
+    <Section id="projects" title="Projects" level={level}>
+      <div className="grid gap-5 md:grid-cols-2">
+        {projects.map((p) => (
+          <Panel key={p.name} className="flex flex-col">
+            <div className="flex items-start justify-between gap-3">
+              <Title>{p.name}</Title>
+              {p.status === "wip" && <Badge>In progress</Badge>}
+            </div>
+            <p className="mt-2 text-[0.9375rem]">{p.description}</p>
+            {p.highlights.length > 0 && (
+              <ul className="mt-3 list-disc space-y-1 pl-5 text-[0.9375rem] text-muted marker:text-rule">
+                {p.highlights.map((h) => (
+                  <li key={h}>{h}</li>
+                ))}
+              </ul>
+            )}
+            <div className="mt-auto">
+              <Tags items={p.stack} />
+              <Links links={p.links} />
+            </div>
+          </Panel>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+export function OpenSourceSection({ level }: { level?: Level }) {
+  const status = {
+    merged: <Badge tone="good">Merged</Badge>,
+    open: <Badge>Open PR</Badge>,
+    published: <Badge tone="good">Published</Badge>,
+  } as const;
+  return (
+    <Section id="open-source" title="Developer tools and open source" level={level}>
+      <h3 className="mb-4 text-[0.9375rem] font-medium text-muted">VS Code extension</h3>
+      <Panel padded={false} className="mb-12 grid gap-8 overflow-hidden lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+        <div className="p-6 pb-0 lg:p-8 lg:pr-0">
+          <div className="flex items-center gap-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={vscodeExtension.icon} alt="" width={36} height={36} className="h-9 w-9 rounded-md" />
+            <Title href={vscodeExtension.links[0].href} size="lg">
+              {vscodeExtension.fullName}
+            </Title>
+          </div>
+          <p className="mt-2 text-muted">{vscodeExtension.tagline}</p>
+          <p className="mt-5">{vscodeExtension.description}</p>
+          <ul className="mt-4 list-disc space-y-1 pl-5 text-[0.9375rem] text-muted marker:text-rule">
+            {vscodeExtension.highlights.map((h) => (
+              <li key={h}>{h}</li>
+            ))}
+          </ul>
+          <Tags items={vscodeExtension.stack} />
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <code className="text-[0.8125rem]">{vscodeExtension.install}</code>
+            <CopyButton text={vscodeExtension.install} />
+          </div>
+          <Links links={vscodeExtension.links} />
+        </div>
+        <div className="self-start px-6 pb-6 lg:px-0 lg:pb-0 lg:pt-8">
+          <video
+            src={vscodeExtension.video}
+            poster={vscodeExtension.poster}
+            controls
+            muted
+            loop
+            playsInline
+            preload="none"
+            aria-label="DevDeck demo: pick a category, open its projects, then see your progress"
+            className="aspect-[1000/626] w-full rounded-md border border-rule bg-background lg:rounded-r-none lg:border-r-0"
+          />
+        </div>
+      </Panel>
+
+      <h3 className="mb-4 text-[0.9375rem] font-medium text-muted">Python packages on PyPI</h3>
+      <div className="grid gap-5 md:grid-cols-3">
+        {tools.map((t) => (
+          <Panel key={t.name} className="flex flex-col">
+            <Title href={t.links[0]?.href}>{t.name}</Title>
+            <p className="mt-2 text-[0.9375rem] text-muted">{t.description}</p>
+            <div className="mt-auto flex items-center justify-between gap-3 pt-5">
+              <code className="text-[0.8125rem]">{t.install}</code>
+              <CopyButton text={t.install} />
+            </div>
+          </Panel>
+        ))}
+      </div>
+
+      <h3 className="mb-4 mt-12 text-[0.9375rem] font-medium text-muted">Contributions</h3>
+      <ul className="divide-y divide-rule border-y border-rule">
+        {openSource.map((c) => (
+          <li key={c.href} className="grid gap-x-8 gap-y-1 py-5 sm:grid-cols-[11rem_minmax(0,1fr)]">
+            <div className="sm:pt-0.5 sm:text-right">{status[c.status]}</div>
+            <div className="max-w-[66ch]">
+              <Title href={c.href}>{c.title}</Title>
+              <p className="text-[0.9375rem] text-muted">
+                {c.repo}, {c.repoNote}
+              </p>
+              <p className="mt-1 text-[0.9375rem]">{c.summary}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
+}
+
+function WritingList({
+  heading,
+  href,
+  items,
+}: {
+  heading: string;
+  href: string;
+  items: { title: string; summary: string; href: string; metric?: string }[];
+}) {
+  return (
+    <div>
+      <h3 className="mb-2 text-[0.9375rem] font-medium text-muted">
+        <a href={href} target="_blank" rel="noopener noreferrer" className="text-muted hover:text-foreground">
+          {heading}
+        </a>
+      </h3>
+      <ul className="divide-y divide-rule border-t border-rule">
+        {items.map((it) => (
+          <li key={it.href} className="py-4">
+            <div className="flex items-start justify-between gap-4">
+              <Title href={it.href}>{it.title}</Title>
+              {it.metric && <span className="figure shrink-0 text-[0.875rem] font-medium">{it.metric}</span>}
+            </div>
+            <p className="mt-1 line-clamp-2 text-[0.9375rem] text-muted">{it.summary}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export function WritingSection({ level }: { level?: Level }) {
+  return (
+    <Section id="writing" title="Writing" level={level} note="Published on Hashnode">
+      <div className="grid gap-10 lg:grid-cols-2">
+        <WritingList heading="Production case studies" href={storiesBlogUrl} items={stories} />
+        <WritingList heading="Distributed-systems notes" href={articlesBlogUrl} items={articles} />
+      </div>
+    </Section>
+  );
+}
+
+export function PublicationsSection({ level }: { level?: Level }) {
+  return (
+    <Section id="publications" title="Publications" level={level}>
+      <div className="space-y-8">
+        {publications.map((p) => (
+          <Entry
+            key={p.title}
+            aside={
+              p.status === "In progress" ? (
+                <Badge>In progress</Badge>
+              ) : (
+                <>
+                  {p.venue}
+                  {p.date ? `, ${p.date}` : ""}
+                </>
+              )
+            }
+          >
+            <Title href={p.href}>{p.title}</Title>
+            <p className="mt-1 text-[0.9375rem]">{p.abstract}</p>
+          </Entry>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+export function AboutSection({ level }: { level?: Level }) {
+  return (
+    <Section id="about" title={level === "h1" ? "About me" : "Skills, education and recognition"} level={level}>
+      {level === "h1" && (
+        <div className="mb-16 grid items-center gap-10 md:grid-cols-[minmax(0,300px)_minmax(0,1fr)] md:gap-14">
+          <div className="panel relative mx-auto w-full max-w-[300px] overflow-hidden rounded-[28px] border border-rule bg-gradient-to-b from-[var(--photo-top)] to-[var(--photo-bottom)]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={profile.photo} alt={`Photo of ${profile.name}`} className="relative mx-auto mt-6 w-[92%]" />
+          </div>
+          <div className="max-w-[60ch]">
+            <p className="font-heavy text-[1.75rem] leading-tight tracking-[-0.02em] sm:text-[2.125rem]">
+              Hi, I&rsquo;m Mallik. I build backend systems that hold up when the traffic shows up.
+            </p>
+            <p className="mt-5 text-muted">{profile.bio}</p>
+            <p className="mt-5 text-[0.9375rem] text-muted">
+              Based in {profile.location}.{" "}
+              <a href={`mailto:${profile.email}`} className="text-foreground underline decoration-rule underline-offset-4 hover:decoration-foreground">
+                {profile.email}
+              </a>
+            </p>
+          </div>
+        </div>
+      )}
+      <div className="grid gap-10 lg:grid-cols-2">
+        <div className="space-y-6">
+          {skills.map((g) => (
+            <div key={g.group}>
+              <h3 className="text-[0.9375rem] font-medium text-muted">{g.group}</h3>
+              <Tags items={g.items} />
+            </div>
+          ))}
+        </div>
+        <div>
+          <h3 className="text-[0.9375rem] font-medium text-muted">Highlights</h3>
+          <ul className="mt-4 space-y-3">
+            {achievements.map((a) => (
+              <li key={a} className="border-l-2 border-rule pl-4 text-[0.9375rem]">
+                {a}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </Section>
+  );
+}
+
+export function ContactSection({ level }: { level?: Level }) {
+  return (
+    <Section id="contact" title="Contact" level={level}>
+      <Entry aside="Email">
+        <p>
+          The fastest way to reach me is <a href={`mailto:${profile.email}`}>{profile.email}</a>.
+        </p>
+      </Entry>
+      <div className="mt-6">
+        <Entry aside="Elsewhere">
+          <p className="flex flex-wrap gap-x-6 gap-y-1">
+            <a href={profile.socials.linkedin} target="_blank" rel="noopener noreferrer">
+              LinkedIn
+            </a>
+            <a href={profile.socials.github} target="_blank" rel="noopener noreferrer">
+              GitHub
+            </a>
+            <a href={profile.socials.leetcode} target="_blank" rel="noopener noreferrer">
+              LeetCode
+            </a>
+            <a href={profile.socials.gfg} target="_blank" rel="noopener noreferrer">
+              GeeksforGeeks
+            </a>
+          </p>
+        </Entry>
+      </div>
+    </Section>
   );
 }

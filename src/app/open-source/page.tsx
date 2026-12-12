@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
-import { OpenSourceSection } from "@/components/Sections";
+import { Page, OpenSourceSection } from "@/components/Sections";
 
-export const metadata: Metadata = { title: "Open Source — Kunta Mallik Raj" };
+export const metadata: Metadata = { title: "Developer tools and open source, Kunta Mallik Raj" };
 
-export default function Page() {
-  return <OpenSourceSection />;
+export default function Route() {
+  return (
+    <Page>
+      <OpenSourceSection level="h1" />
+    </Page>
+  );
 }
