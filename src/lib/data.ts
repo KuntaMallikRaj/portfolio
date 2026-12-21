@@ -431,6 +431,30 @@ export const achievements: string[] = [
   "B.Tech in IT, Vignan Institute of Technology and Science (JNTUH), 2021–2025. CGPA 8.32, Department Topper for 2 years.",
 ];
 
+// TALKS ----------------------------------------------------------------------
+export type Talk = {
+  title: string;
+  venue: string;
+  date: string;
+  summary: string;
+  href?: string;
+  images?: { src: string; alt: string }[];
+};
+
+export const talks: Talk[] = [
+  {
+    title: "Bridging the Gap Between Academia and Industry: Skills, Practices & Expectations",
+    venue: "Vignan Institute of Technology and Science",
+    date: "2026",
+    summary:
+      "Alumni guest lecture organized by the Department of Information Technology. Invited back to share real-world engineering experience and what industry expects from graduates, from code that works once to code that holds up in production.",
+    images: [
+      { src: "/shots/guest-lecture-1.jpg", alt: "Delivering the guest lecture to students in a classroom" },
+      { src: "/shots/guest-lecture-poster.jpg", alt: "Event poster for the alumni guest lecture at Vignan Institute of Technology and Science" },
+    ],
+  },
+];
+
 // OPEN SOURCE contributions --------------------------------------------------
 export type Contribution = {
   repo: string;

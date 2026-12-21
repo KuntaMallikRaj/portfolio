@@ -13,10 +13,12 @@ import {
   publications,
   openSource,
   achievements,
+  talks,
   skills,
 } from "@/lib/data";
 import CopyButton from "@/components/CopyButton";
 import Pipeline from "@/components/Pipeline";
+import Mascot from "@/components/Mascot";
 import CountUp from "@/components/CountUp";
 
 // -----------------------------------------------------------------------------
@@ -173,14 +175,7 @@ export function Intro() {
         {profile.openToWork && (
           <p className="enter mx-auto flex w-fit items-center gap-2.5 rounded-full border border-rule bg-surface py-1 pl-1 pr-4 text-[0.875rem] text-muted shadow-[0_6px_20px_-12px_rgb(14_23_28/0.3)] backdrop-blur">
             <span className="relative shrink-0">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={profile.avatar}
-                alt=""
-                width={32}
-                height={32}
-                className="h-8 w-8 rounded-full bg-[#e8eef0] object-cover ring-1 ring-rule"
-              />
+              <Mascot size={32} />
               <span aria-hidden className="absolute -bottom-px -right-px h-2.5 w-2.5 rounded-full border-2 border-background bg-emerald-500" />
             </span>
             Open to backend and distributed-systems roles
@@ -574,6 +569,33 @@ export function AboutSection({ level }: { level?: Level }) {
           </ul>
         </div>
       </div>
+      {talks.length > 0 && (
+        <div className="mt-14">
+          <h3 className="text-[0.9375rem] font-medium text-muted">Talks</h3>
+          <div className="mt-4 space-y-6">
+            {talks.map((t) => (
+              <Entry key={t.title} aside={`${t.venue}, ${t.date}`}>
+                <Title href={t.href}>{t.title}</Title>
+                <p className="mt-1 text-[0.9375rem]">{t.summary}</p>
+                {t.images && (
+                  <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                    {t.images.map((im) => (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        key={im.src}
+                        src={im.src}
+                        alt={im.alt}
+                        loading="lazy"
+                        className="aspect-[16/10] w-full rounded-xl border border-rule object-cover"
+                      />
+                    ))}
+                  </div>
+                )}
+              </Entry>
+            ))}
+          </div>
+        </div>
+      )}
     </Section>
   );
 }
