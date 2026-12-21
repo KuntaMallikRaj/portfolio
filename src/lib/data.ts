@@ -330,7 +330,7 @@ export const publications: Publication[] = [
     status: "Published",
     abstract:
       "A comparative study of multiple machine-learning algorithms for house-price prediction, evaluating model performance across approaches.",
-    href: "https://github.com/KuntaMallikRaj/house_price_prediction/blob/main/docs/paper.pdf",
+    href: "https://ieeexplore.ieee.org/document/11501097",
   },
   {
     title: "Targeted UI Updates over Change Data Capture: Refreshing Only What Changed to Reduce Latency",
