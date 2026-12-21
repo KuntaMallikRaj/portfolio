@@ -431,3 +431,14 @@
   .panel::before { display: none; }
   ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
+
+/* Hero mascot: blink, bob, antenna pulse. */
+.mascot-bob { animation: mascot-bob 3.2s ease-in-out infinite; }
+.mascot-eyes { transform-box: fill-box; transform-origin: center; animation: mascot-blink 4.5s infinite; }
+.mascot-antenna { animation: mascot-pulse 1.6s ease-in-out infinite; }
+@keyframes mascot-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+@keyframes mascot-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+@keyframes mascot-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) {
+  .mascot-bob, .mascot-eyes, .mascot-antenna { animation: none; }
+}
